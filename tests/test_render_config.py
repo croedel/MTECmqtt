@@ -1,5 +1,7 @@
 import json
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -60,6 +62,24 @@ class WriteConfigTests(unittest.TestCase):
                 },
             )
             self.assertEqual(stat.S_IMODE(config_file.stat().st_mode), 0o600)
+
+
+class RuntimeImportTests(unittest.TestCase):
+    def test_application_entrypoint_imports_with_installed_pymodbus(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.yaml"
+            config_file.write_text("MODBUS_IP: 127.0.0.1\n", encoding="utf-8")
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from mtecmqtt.mtec_mqtt import main",
+                ],
+                cwd=temp_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
 
 
 if __name__ == "__main__":

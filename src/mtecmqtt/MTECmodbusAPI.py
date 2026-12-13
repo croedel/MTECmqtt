@@ -6,7 +6,6 @@ Modbus API for M-TEC Energybutler
 from datetime import datetime, timedelta
 from mtecmqtt.config import cfg, register_map
 from pymodbus.client import ModbusTcpClient
-from pymodbus.constants import Endian
 import logging
 
 #=====================================================
@@ -148,7 +147,7 @@ class MTECmodbusAPI:
         value *= item["scale"]
 
     try:
-      result = self.modbus_client.write_register(address=int(register), value=int(value), slave=self.slave )
+      result = self.modbus_client.write_register(address=int(register), value=int(value), device_id=self.slave )
     except Exception as ex:
       logging.error("Exception while writing register {} to pymodbus: {}".format(register, ex))
       return False
@@ -202,7 +201,7 @@ class MTECmodbusAPI:
   # Do the actual reading from modbus
   def _read_registers(self, register, length):
     try:
-      result = self.modbus_client.read_holding_registers(address=int(register), count=length, slave=self.slave)
+      result = self.modbus_client.read_holding_registers(address=int(register), count=length, device_id=self.slave)
     except Exception as ex:
       logging.error("Exception while reading register {}, length {} from pymodbus: {}".format(register, length, ex))
       self.reconnect()

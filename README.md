@@ -36,11 +36,11 @@ Supervisor manages the app settings and translates them into the existing MTECmq
 Run the unit tests for the Home Assistant options-to-YAML configuration renderer with:
 
 ```sh
-python -m pip install PyYAML
+python -m pip install .
 python -m unittest discover --start-directory tests --verbose
 ```
 
-GitHub Actions runs the unit tests on Python 3.8 and 3.12 for pushes and pull requests. Dependabot checks the Python dependencies, Docker base image, and GitHub Actions weekly.
+GitHub Actions installs the project and runs the unit tests on Python 3.10 and 3.12 for pushes and pull requests. Dependabot checks the Python dependencies, Docker base image, and GitHub Actions weekly.
 
 ### Disclaimer 
 This project is a pure hobby project which I created by reverse-engineering different internet sources and my M-TEC Energybutler. It is *not* related to or supported by M-TEC GmbH by any means. 
@@ -84,13 +84,13 @@ The basic installation requires only following 4 steps:
 ```
 python -V
 ```
-If this returns something like `Python 3.8.x`, you can just continue with the next step.
+If this returns Python 3.10 or newer, you can continue with the next step.
 
 If it return `command not found`, or `Python 2.x`, try
 ```
 python3 -V
 ```
-If this returns something like `Python 3.8.x`, remember that you need to use `python3` and continue.
+If this returns Python 3.10 or newer, remember that you need to use `python3` and continue.
 
 If both command return `command not found`, you need to install python3 on you system before you can continue
 

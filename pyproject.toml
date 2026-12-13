@@ -8,10 +8,10 @@ description = "Read data from a M-TEC Energybutler system and write them to a MQ
 dependencies = [
   "pyyaml", 
   "requests", 
-  "PyModbus > 3.8", 
+  "PyModbus >= 3.10,<3.17",
   "paho-mqtt >= 2.1", 
 ]  
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 authors = [
   {name = "Christian Rödel", email = "christian@roedel.info"},
 ]
@@ -20,7 +20,7 @@ license = {file = "LICENSE"}
 keywords = ["MTEC", "PV", "mqtt", "inverter"]
 classifiers = [
   "Development Status :: 4 - Beta",
-  "Programming Language :: Python :: 3.8"
+  "Programming Language :: Python :: 3.10"
 ]
 dynamic = ["version"]
 

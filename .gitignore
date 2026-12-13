@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 *.egg-info/
 .venv/
+/build/
 
 # Private config file
 /config.yaml
