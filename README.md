@@ -29,6 +29,8 @@ The app is intended for Home Assistant OS or a Home Assistant Supervised install
 
 Enter the Modbus IP address and port, MQTT broker, and credentials in the app configuration. For inverter firmware V27.52.4.0 or newer, set the Modbus port to `502`; older firmware usually uses `5743`. If Mosquitto is installed as a Home Assistant app, `core-mosquitto` is the usual MQTT hostname. The Home Assistant MQTT integration and MQTT discovery must be enabled. With the default base topic `MTEC`, the sensors should appear automatically after startup.
 
+If the hostname `espressif` does not resolve from the app container, enter the inverter's numeric IP address instead. The app removes surrounding whitespace from the Modbus and MQTT host fields, but a reserved IP address is still recommended to keep the connection stable.
+
 Supervisor manages the app settings and translates them into the existing MTECmqtt configuration on each start. The MQTT password is entered as a masked password option. Supervisor builds the image from the Dockerfile; Home Assistant OS and its Docker service need internet access to download the Python base image and package dependencies.
 
 ## Tests and dependency updates

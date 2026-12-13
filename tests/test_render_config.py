@@ -34,6 +34,20 @@ class BuildConfigTests(unittest.TestCase):
     def test_missing_optional_options_are_omitted(self):
         self.assertEqual(build_config({"debug": False}), {"DEBUG": False})
 
+    def test_trims_whitespace_from_network_hosts(self):
+        self.assertEqual(
+            build_config(
+                {
+                    "modbus_ip": " 192.168.178.111 ",
+                    "mqtt_server": " core-mosquitto ",
+                }
+            ),
+            {
+                "MODBUS_IP": "192.168.178.111",
+                "MQTT_SERVER": "core-mosquitto",
+            },
+        )
+
 
 class WriteConfigTests(unittest.TestCase):
     def test_writes_parseable_yaml_with_restricted_permissions(self):

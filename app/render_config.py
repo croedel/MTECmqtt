@@ -38,11 +38,16 @@ OPTION_MAP = {
 
 def build_config(options: Mapping[str, Any]) -> Dict[str, Any]:
     """Map Supervisor option names to the existing MTECmqtt config keys."""
-    return {
+    config = {
         target: options[source]
         for source, target in OPTION_MAP.items()
         if source in options
     }
+    for key in ("MODBUS_IP", "MQTT_SERVER"):
+        value = config.get(key)
+        if isinstance(value, str):
+            config[key] = value.strip()
+    return config
 
 
 def write_config(
