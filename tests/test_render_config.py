@@ -28,11 +28,15 @@ class BuildConfigTests(unittest.TestCase):
                 "MODBUS_PORT": 502,
                 "MQTT_PASSWORD": "secret: # value",
                 "HASS_ENABLE": True,
+                "MQTT_DISABLE": False,
             },
         )
 
-    def test_missing_optional_options_are_omitted(self):
-        self.assertEqual(build_config({"debug": False}), {"DEBUG": False})
+    def test_defaults_mqtt_disable_to_false(self):
+        self.assertEqual(
+            build_config({"debug": False}),
+            {"DEBUG": False, "MQTT_DISABLE": False},
+        )
 
     def test_trims_whitespace_from_network_hosts(self):
         self.assertEqual(
@@ -45,6 +49,7 @@ class BuildConfigTests(unittest.TestCase):
             {
                 "MODBUS_IP": "192.168.178.111",
                 "MQTT_SERVER": "core-mosquitto",
+                "MQTT_DISABLE": False,
             },
         )
 
@@ -118,6 +123,7 @@ class WriteConfigTests(unittest.TestCase):
                     "MQTT_SERVER": "core-mosquitto",
                     "MQTT_PASSWORD": "secret: # value",
                     "HASS_ENABLE": True,
+                    "MQTT_DISABLE": False,
                 },
             )
             self.assertEqual(stat.S_IMODE(config_file.stat().st_mode), 0o600)

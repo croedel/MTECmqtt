@@ -47,6 +47,7 @@ def build_config(options: Mapping[str, Any]) -> Dict[str, Any]:
         for source, target in OPTION_MAP.items()
         if source in options
     }
+    config.setdefault("MQTT_DISABLE", False)
     for key in ("MODBUS_IP", "MQTT_SERVER"):
         value = config.get(key)
         if isinstance(value, str):

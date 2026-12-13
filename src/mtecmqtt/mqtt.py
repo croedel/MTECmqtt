@@ -66,7 +66,7 @@ def mqtt_stop(client):
     logging.warning("Couldn't stop MQTT: {}".format(str(e)))
 
 def mqtt_publish( topic, payload ):
-  if cfg['MQTT_DISABLE']: # Don't do anything - just logg
+  if cfg.get('MQTT_DISABLE', False): # Don't do anything - just logg
     logging.info("- {}: {}".format(topic, str(payload)))
   else:  
     auth = None
