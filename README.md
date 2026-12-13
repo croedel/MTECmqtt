@@ -19,17 +19,28 @@ The highlights are:
 
 I hope you like it and it will help you with for your EMS or home automation project :-) !
 
-## Installation als Home-Assistant-App
+## Home Assistant App installation
 
-Die App ist für Home Assistant OS oder eine Home-Assistant-Supervised-Installation mit Supervisor gedacht. Home Assistant Container/Core ohne Supervisor unterstützt diese App-Installation nicht; dort kann MTECmqtt weiterhin separat als Python-Dienst betrieben werden. Das App-Manifest liegt im Repository-Root als `config.json`, damit der Supervisor nicht versehentlich die normale Programmkonfiguration als Manifest behandelt.
+The app is intended for Home Assistant OS or a Home Assistant Supervised installation with Supervisor. Home Assistant Container/Core without Supervisor does not support this app installation; MTECmqtt can still be run separately as a Python service there. The app manifest is stored in the repository root as `config.json`, so Supervisor does not mistake the regular application configuration for an app manifest.
 
-**Installation über das Git-Repository:** In Home Assistant **Einstellungen → Apps → App installieren → Repositories** öffnen und `https://github.com/Schreitmueller/MTECmqtt` hinzufügen. Danach **M-TEC MQTT** installieren.
+**Install from the Git repository:** In Home Assistant, open **Settings → Apps → Install app → Repositories** and add `https://github.com/Schreitmueller/MTECmqtt`. Then install **M-TEC MQTT**.
 
-**Lokaler Test ohne Git-Repository:** Den kompletten Repository-Inhalt (einschließlich `config.json` und `Dockerfile`) in einen eigenen Unterordner des Supervisor-Repositories **Local apps** kopieren. Anschließend im App-Store **Local apps** aktualisieren und **M-TEC MQTT** installieren. Home Assistant OS stellt dafür den Host-Ordner `/mnt/data/supervisor/local_apps` bereit; direkte SSH-Verbindungen dorthin sind nicht mit der Terminal-&-SSH-App gleichzusetzen.
+**Local test without a Git repository:** Copy the complete repository contents, including `config.json` and `Dockerfile`, into a dedicated subfolder of the Supervisor **Local apps** repository. Then refresh **Local apps** in the app store and install **M-TEC MQTT**. Home Assistant OS exposes the host directory `/mnt/data/supervisor/local_apps` for this purpose; SSH access provided by the Terminal & SSH app is not the same as direct host access.
 
-Im Konfigurationsdialog Modbus-IP, Modbus-Port, MQTT-Broker und Zugangsdaten eintragen. Bei Firmware ab V27.52.4.0 den Modbus-Port auf `502` ändern; bei älterer Firmware ist meist `5743` richtig. Für Mosquitto als Home-Assistant-App ist `core-mosquitto` der übliche MQTT-Hostname. Die Home-Assistant-MQTT-Integration und MQTT Discovery müssen aktiv sein. Mit dem Standard-Basistopic `MTEC` erscheinen die Sensoren nach dem Start automatisch.
+Enter the Modbus IP address and port, MQTT broker, and credentials in the app configuration. For inverter firmware V27.52.4.0 or newer, set the Modbus port to `502`; older firmware usually uses `5743`. If Mosquitto is installed as a Home Assistant app, `core-mosquitto` is the usual MQTT hostname. The Home Assistant MQTT integration and MQTT discovery must be enabled. With the default base topic `MTEC`, the sensors should appear automatically after startup.
 
-Die App-Einstellungen werden von Supervisor verwaltet und bei jedem Start in die bestehende MTECmqtt-Konfiguration übersetzt. Zugangsdaten werden als versteckte Passwortoption eingegeben. Der Supervisor baut das Image aus dem Dockerfile; dafür müssen Home Assistant OS und der Docker-Dienst die Python-Basis-Images sowie Python-Abhängigkeiten aus dem Internet laden können.
+Supervisor manages the app settings and translates them into the existing MTECmqtt configuration on each start. The MQTT password is entered as a masked password option. Supervisor builds the image from the Dockerfile; Home Assistant OS and its Docker service need internet access to download the Python base image and package dependencies.
+
+## Tests and dependency updates
+
+Run the unit tests for the Home Assistant options-to-YAML configuration renderer with:
+
+```sh
+python -m pip install PyYAML
+python -m unittest discover --start-directory tests --verbose
+```
+
+GitHub Actions runs the unit tests on Python 3.8 and 3.12 for pushes and pull requests. Dependabot checks the Python dependencies, Docker base image, and GitHub Actions weekly.
 
 ### Disclaimer 
 This project is a pure hobby project which I created by reverse-engineering different internet sources and my M-TEC Energybutler. It is *not* related to or supported by M-TEC GmbH by any means. 

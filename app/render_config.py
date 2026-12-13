@@ -4,6 +4,7 @@
 import json
 import os
 from pathlib import Path
+from typing import Any, Dict, Mapping
 
 import yaml
 
@@ -35,22 +36,30 @@ OPTION_MAP = {
 }
 
 
-def main() -> None:
-    with OPTIONS_FILE.open("r", encoding="utf-8") as options_file:
-        options = json.load(options_file)
-
-    config = {
+def build_config(options: Mapping[str, Any]) -> Dict[str, Any]:
+    """Map Supervisor option names to the existing MTECmqtt config keys."""
+    return {
         target: options[source]
         for source, target in OPTION_MAP.items()
         if source in options
     }
 
-    CONFIG_FILE.write_text(
+
+def write_config(
+    options_file: Path = OPTIONS_FILE,
+    config_file: Path = CONFIG_FILE,
+) -> None:
+    """Create the application config from Supervisor's options JSON."""
+    with options_file.open("r", encoding="utf-8") as source:
+        options = json.load(source)
+
+    config = build_config(options)
+    config_file.write_text(
         yaml.safe_dump(config, sort_keys=False, allow_unicode=True),
         encoding="utf-8",
     )
-    os.chmod(CONFIG_FILE, 0o600)
+    os.chmod(config_file, 0o600)
 
 
 if __name__ == "__main__":
-    main()
+    write_config()
