@@ -25,7 +25,7 @@ classifiers = [
 dynamic = ["version"]
 
 [project.urls]
-Repository = "https://github.com/croedel/MTECmqtt"
+Repository = "https://github.com/Schreitmueller/MTECmqtt"
 
 [project.scripts]
 mtec_mqtt = "mtecmqtt.mtec_mqtt:main"
