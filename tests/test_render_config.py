@@ -146,6 +146,43 @@ class RuntimeImportTests(unittest.TestCase):
                 text=True,
             )
 
+    def test_mqtt_publish_reuses_connected_client_and_skips_disconnected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.yaml"
+            config_file.write_text("MODBUS_IP: 127.0.0.1\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    """
+from types import SimpleNamespace
+from mtecmqtt.mqtt import _publish_with_client
+
+class FakeClient:
+    def __init__(self, connected):
+        self.connected = connected
+        self.messages = []
+    def is_connected(self):
+        return self.connected
+    def publish(self, topic, payload):
+        self.messages.append((topic, payload))
+        return SimpleNamespace(rc=0)
+
+offline = FakeClient(False)
+assert not _publish_with_client(offline, "MTEC/test", "1")
+assert offline.messages == []
+
+online = FakeClient(True)
+assert _publish_with_client(online, "MTEC/test", "2")
+assert online.messages == [("MTEC/test", "2")]
+                    """,
+                ],
+                cwd=temp_dir,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
