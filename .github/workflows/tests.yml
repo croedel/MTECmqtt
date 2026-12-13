@@ -9,7 +9,8 @@ permissions:
 
 jobs:
   unit-tests:
-    runs-on: ubuntu-latest
+    # Python 3.8 is not available in the tool cache on newer Ubuntu runners.
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
