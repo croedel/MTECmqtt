@@ -1,11 +1,12 @@
 {
   "name": "M-TEC MQTT",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "slug": "mtec_mqtt",
   "description": "Liest M-TEC-Energybutler-Daten per Modbus und veröffentlicht sie mit MQTT Discovery für Home Assistant.",
   "url": "https://github.com/Schreitmueller/MTECmqtt",
   "arch": ["aarch64", "amd64"],
   "discovery": ["mqtt"],
+  "services": ["mqtt:need"],
   "startup": "application",
   "boot": "auto",
   "init": true,

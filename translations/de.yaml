@@ -15,11 +15,12 @@ configuration:
     name: Modbus-Framer
   mqtt_server:
     name: MQTT-Broker
-    description: Bei Mosquitto als Home-Assistant-App ist core-mosquitto der übliche Hostname.
+    description: Für die offizielle Mosquitto-App core-mosquitto belassen; Zugangsdaten werden automatisch vom Supervisor bezogen.
   mqtt_port:
     name: MQTT-Port
   mqtt_login:
     name: MQTT-Benutzername
+    description: Für den offiziellen Home-Assistant-Mosquitto-Broker leer lassen, damit Supervisor-Zugangsdaten automatisch genutzt werden.
   mqtt_password:
     name: MQTT-Passwort
   mqtt_topic:

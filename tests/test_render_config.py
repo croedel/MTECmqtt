@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from app.render_config import build_config, write_config
+from app.render_config import build_config, load_supervisor_mqtt_config, write_config
 
 
 class BuildConfigTests(unittest.TestCase):
@@ -46,6 +46,51 @@ class BuildConfigTests(unittest.TestCase):
                 "MODBUS_IP": "192.168.178.111",
                 "MQTT_SERVER": "core-mosquitto",
             },
+        )
+
+    def test_loads_builtin_mqtt_credentials_from_supervisor(self):
+        class FakeResponse:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {
+                    "data": {
+                        "host": "core-mosquitto",
+                        "port": 1883,
+                        "username": "addons",
+                        "password": "supervisor-secret",
+                    }
+                }
+
+        requested = {}
+
+        def fake_get(url, **kwargs):
+            requested["url"] = url
+            requested.update(kwargs)
+            return FakeResponse()
+
+        config = {"MQTT_SERVER": "core-mosquitto", "MQTT_PORT": 1883}
+        result = load_supervisor_mqtt_config(config, "supervisor-token", fake_get)
+
+        self.assertEqual(result["MQTT_LOGIN"], "addons")
+        self.assertEqual(result["MQTT_PASSWORD"], "supervisor-secret")
+        self.assertEqual(requested["headers"]["Authorization"], "Bearer supervisor-token")
+
+    def test_keeps_manual_mqtt_credentials(self):
+        def fail_if_called(*args, **kwargs):
+            self.fail("Supervisor must not override manually configured credentials")
+
+        config = {
+            "MQTT_SERVER": "core-mosquitto",
+            "MQTT_PORT": 1883,
+            "MQTT_LOGIN": "my-user",
+            "MQTT_PASSWORD": "my-password",
+        }
+
+        self.assertIs(
+            load_supervisor_mqtt_config(config, "supervisor-token", fail_if_called),
+            config,
         )
 
 

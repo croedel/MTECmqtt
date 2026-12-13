@@ -2,15 +2,19 @@
 """Translate Home Assistant app options into the existing MTECmqtt YAML config."""
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, Mapping
 
+import requests
 import yaml
 
 
 OPTIONS_FILE = Path("/data/options.json")
 CONFIG_FILE = Path("/data/config.yaml")
+SUPERVISOR_MQTT_URL = "http://supervisor/services/mqtt"
+LOGGER = logging.getLogger(__name__)
 
 OPTION_MAP = {
     "modbus_ip": "MODBUS_IP",
@@ -50,6 +54,37 @@ def build_config(options: Mapping[str, Any]) -> Dict[str, Any]:
     return config
 
 
+def load_supervisor_mqtt_config(
+    config: Dict[str, Any],
+    token: str,
+    get: Any = requests.get,
+) -> Dict[str, Any]:
+    """Use Supervisor-provided credentials for the built-in Mosquitto broker."""
+    if config.get("MQTT_SERVER") != "core-mosquitto":
+        return config
+    if config.get("MQTT_LOGIN") or config.get("MQTT_PASSWORD"):
+        return config
+
+    try:
+        response = get(
+            SUPERVISOR_MQTT_URL,
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=5,
+        )
+        response.raise_for_status()
+        service_config = response.json()["data"]
+    except (requests.RequestException, KeyError, TypeError, ValueError) as error:
+        LOGGER.warning("Could not load MQTT credentials from Supervisor: %s", error)
+        return config
+
+    config["MQTT_SERVER"] = service_config.get("host", config["MQTT_SERVER"])
+    config["MQTT_PORT"] = service_config.get("port", config["MQTT_PORT"])
+    config["MQTT_LOGIN"] = service_config.get("username", "")
+    config["MQTT_PASSWORD"] = service_config.get("password", "")
+    LOGGER.info("Loaded MQTT connection settings from Home Assistant Supervisor")
+    return config
+
+
 def write_config(
     options_file: Path = OPTIONS_FILE,
     config_file: Path = CONFIG_FILE,
@@ -59,6 +94,9 @@ def write_config(
         options = json.load(source)
 
     config = build_config(options)
+    supervisor_token = os.environ.get("SUPERVISOR_TOKEN")
+    if supervisor_token:
+        config = load_supervisor_mqtt_config(config, supervisor_token)
     config_file.write_text(
         yaml.safe_dump(config, sort_keys=False, allow_unicode=True),
         encoding="utf-8",
