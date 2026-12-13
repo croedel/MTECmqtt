@@ -19,6 +19,31 @@ The highlights are:
 
 I hope you like it and it will help you with for your EMS or home automation project :-) !
 
+## Home Assistant App installation
+
+The app is intended for Home Assistant OS or a Home Assistant Supervised installation with Supervisor. Home Assistant Container/Core without Supervisor does not support this app installation; MTECmqtt can still be run separately as a Python service there. The app manifest is stored in the repository root as `config.json`, so Supervisor does not mistake the regular application configuration for an app manifest.
+
+**Install from the Git repository:** In Home Assistant, open **Settings → Apps → Install app → Repositories** and add `https://github.com/Schreitmueller/MTECmqtt`. Then install **M-TEC MQTT**.
+
+**Local test without a Git repository:** Copy the complete repository contents, including `config.json` and `Dockerfile`, into a dedicated subfolder of the Supervisor **Local apps** repository. Then refresh **Local apps** in the app store and install **M-TEC MQTT**. Home Assistant OS exposes the host directory `/mnt/data/supervisor/local_apps` for this purpose; SSH access provided by the Terminal & SSH app is not the same as direct host access.
+
+Enter the Modbus IP address and port in the app configuration. For inverter firmware V27.52.4.0 or newer, set the Modbus port to `502`; older firmware usually uses `5743`. When using the official Mosquitto app, keep the default MQTT host `core-mosquitto` and leave the MQTT username and password empty: the app requests the broker credentials from Supervisor automatically. For a different broker, enter its host and credentials manually. The Home Assistant MQTT integration and MQTT discovery must be enabled. With the default base topic `MTEC`, the sensors should appear automatically after startup.
+
+If the hostname `espressif` does not resolve from the app container, enter the inverter's numeric IP address instead. The app removes surrounding whitespace from the Modbus and MQTT host fields, but a reserved IP address is still recommended to keep the connection stable.
+
+Supervisor manages the app settings and translates them into the existing MTECmqtt configuration on each start. The MQTT password is entered as a masked password option. Supervisor builds the image from the Dockerfile; Home Assistant OS and its Docker service need internet access to download the Python base image and package dependencies.
+
+## Tests and dependency updates
+
+Run the unit tests for the Home Assistant options-to-YAML configuration renderer with:
+
+```sh
+python -m pip install .
+python -m unittest discover --start-directory tests --verbose
+```
+
+GitHub Actions installs the project and runs the unit tests on Python 3.10 and 3.12 for pushes and pull requests. Dependabot checks the Python dependencies, Docker base image, and GitHub Actions weekly.
+
 ### Disclaimer 
 This project is a pure hobby project which I created by reverse-engineering different internet sources and my M-TEC Energybutler. It is *not* related to or supported by M-TEC GmbH by any means. 
 
@@ -61,13 +86,13 @@ The basic installation requires only following 4 steps:
 ```
 python -V
 ```
-If this returns something like `Python 3.8.x`, you can just continue with the next step.
+If this returns Python 3.10 or newer, you can continue with the next step.
 
 If it return `command not found`, or `Python 2.x`, try
 ```
 python3 -V
 ```
-If this returns something like `Python 3.8.x`, remember that you need to use `python3` and continue.
+If this returns Python 3.10 or newer, remember that you need to use `python3` and continue.
 
 If both command return `command not found`, you need to install python3 on you system before you can continue
 
@@ -89,7 +114,7 @@ python3 -m venv . && source bin/activate
 
 (4) Install the MTECmqtt project from github
 ```
-pip install https://github.com/croedel/MTECmqtt/archive/refs/heads/main.zip
+pip install https://github.com/Schreitmueller/MTECmqtt/archive/refs/heads/main.zip
 ```
 
 As a next step, we can try to start the MQTT server. 
